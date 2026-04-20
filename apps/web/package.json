@@ -1,0 +1,49 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"node --watch --import tsx src/server/dev.ts\" \"vite --host 0.0.0.0 --port 3000\"",
+    "build": "vite build && tsc -p tsconfig.server.json --noEmit",
+    "migrate": "node --import tsx src/server/migrate.ts",
+    "start": "node --import tsx src/server/index.ts",
+    "lint": "eslint --max-warnings 0 src vite.config.ts eslint.config.js",
+    "check-types": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@repo/checkout-orchestration": "workspace:^",
+    "@repo/identity-auth": "workspace:*",
+    "@repo/merchant-ops-contract": "workspace:*",
+    "@repo/order-management": "workspace:^",
+    "@repo/ui": "workspace:*",
+    "axios": "^1.15.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "minio": "^8.0.7",
+    "pg": "^8.16.3",
+    "radix-ui": "^1.4.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.72.1",
+    "react-router-dom": "^7.9.4",
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.3.6",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^22.15.3",
+    "@types/pg": "^8.15.5",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.1",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.2",
+    "vite": "^7.1.10"
+  }
+}

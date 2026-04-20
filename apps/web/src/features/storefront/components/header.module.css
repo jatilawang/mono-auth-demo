@@ -1,0 +1,136 @@
+.header {
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topBar {
+  background: var(--muted);
+  font-size: 12px;
+  padding: 6px 0;
+  color: var(--muted-foreground);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.topBarContent {
+  display: flex;
+  justify-content: space-between;
+}
+
+.mainBar {
+  padding: 12px 0;
+}
+
+.mainContent {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.logoIcon {
+  width: 32px;
+  height: 32px;
+  background: var(--primary);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.logoText {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.searchWrapper {
+  flex: 1;
+  max-width: 600px;
+}
+
+.searchBar {
+  display: flex;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.searchInputWrapper {
+  flex: 1;
+  padding: 0 12px;
+}
+
+.searchInputWrapper input {
+  width: 100%;
+  padding: 10px 0;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+.searchBtn {
+  background: var(--primary);
+  border: none;
+  padding: 0 20px;
+  cursor: pointer;
+}
+
+.searchBtn svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cartBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.loginBtn {
+  padding: 8px 16px;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.registerBtn {
+  padding: 8px 16px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .logoText { display: none; }
+}

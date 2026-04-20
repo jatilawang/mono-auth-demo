@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --surface-0: #fff8ee;
+  --surface-1: #ffffff;
+  --surface-2: #f8ebd6;
+  --accent-strong: #914e14;
+  --text-primary: #261607;
+  --text-muted: #6c5a49;
+  --border-strong: rgba(38, 22, 7, 0.1);
+  --shadow-soft: 0 24px 60px rgba(38, 22, 7, 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-accent-strong: var(--accent-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-border-strong: var(--border-strong);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-geist-sans), sans-serif;
+  color: var(--text-primary);
+  background:
+    radial-gradient(circle at top left, rgba(145, 78, 20, 0.16), transparent 26%),
+    linear-gradient(180deg, #fffaf2 0%, #f6efe4 100%);
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  color: #fffaf2;
+  background: var(--accent-strong);
+}

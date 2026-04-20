@@ -1,0 +1,25 @@
+services:
+  registry:
+    image: registry:2
+    restart: unless-stopped
+    ports:
+      - "${OFFLINE_REGISTRY_PORT:-5000}:5000"
+    environment:
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    volumes:
+      - registry-data:/var/lib/registry
+
+  verdaccio:
+    image: verdaccio/verdaccio:6
+    restart: unless-stopped
+    ports:
+      - "${OFFLINE_NPM_MIRROR_PORT:-4873}:4873"
+    volumes:
+      - ./verdaccio/config.yaml:/verdaccio/conf/config.yaml:ro
+      - verdaccio-storage:/verdaccio/storage
+      - verdaccio-plugins:/verdaccio/plugins
+
+volumes:
+  registry-data:
+  verdaccio-storage:
+  verdaccio-plugins:

@@ -1,0 +1,32 @@
+{
+  "name": "mono",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types",
+    "temporal:checkout-worker": "pnpm --filter @repo/checkout-orchestration worker",
+    "e2e:merchant-ops-service": "node scripts/e2e-merchant-ops-service.mjs",
+    "e2e:merchant-ops-web-authz": "node --experimental-strip-types scripts/e2e-merchant-ops-web-authz.mjs",
+    "e2e:auth-login": "node scripts/e2e-auth-login.mjs",
+    "e2e:storefront-assets": "node scripts/e2e-storefront-assets.mjs",
+    "e2e:checkout-worker-runtime": "node scripts/e2e-checkout-worker-runtime.mjs",
+    "offline:prepare": "bash scripts/prepare-offline-artifacts.sh",
+    "offline:load-images": "bash scripts/load-offline-images.sh",
+    "audit:dependencies": "pnpm audit --recursive --audit-level=high"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.2",
+    "postcss": "^8.5.10",
+    "prettier": "^3.7.4",
+    "tailwindcss": "^4.2.2",
+    "turbo": "^2.9.6",
+    "typescript": "5.9.2"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,126 @@
+.page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at top, rgba(245, 206, 143, 0.4), transparent 28%),
+    linear-gradient(180deg, #0c2137 0%, #114b46 100%);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff7ea;
+  text-decoration: none;
+}
+
+.card {
+  width: 100%;
+  max-width: 620px;
+  background: rgba(255, 252, 246, 0.96);
+  border-radius: 28px;
+  padding: 32px;
+  border: 1px solid rgba(16, 33, 56, 0.08);
+  box-shadow: 0 24px 60px rgba(12, 33, 55, 0.22);
+}
+
+.eyebrow {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(16, 33, 56, 0.07);
+  color: #51657f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.card h1 {
+  margin: 18px 0 10px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+  color: #102138;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #44576f;
+}
+
+.benefits {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+
+.benefit {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #fffdf8;
+  border: 1px solid rgba(16, 33, 56, 0.08);
+  color: #102138;
+}
+
+.actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.submitBtn {
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #102138;
+  color: #fff7ea;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.secondaryBtn {
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(16, 33, 56, 0.12);
+  color: #102138;
+  text-decoration: none;
+  font-weight: 700;
+  background: #fffdf8;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.links a {
+  color: #17486a;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .main {
+    align-items: stretch;
+  }
+
+  .card {
+    padding: 24px;
+  }
+}

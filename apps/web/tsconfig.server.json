@@ -1,0 +1,36 @@
+{
+  "extends": "../../packages/typescript-config/base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "next/link": ["./src/compat/next-link.tsx"],
+      "next/navigation": ["./src/compat/next-navigation.ts"],
+      "@repo/identity-auth/server": [
+        "../../packages/identity-auth/src/server/index.ts"
+      ]
+    },
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "src/server/**/*.ts",
+    "src/server/**/*.tsx",
+    "src/features/**/*.ts",
+    "src/features/**/*.tsx",
+    "src/config/**/*.ts",
+    "src/app/api/**/*.ts",
+    "src/middleware.ts",
+    "../../packages/identity-auth/src/server/**/*.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "src/app/**/*.tsx",
+    "src/compat/**/*.tsx"
+  ]
+}

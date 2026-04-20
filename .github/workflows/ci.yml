@@ -1,0 +1,444 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  boundary-trail:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              pull_number: context.issue.number,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+
+            const body = context.payload.pull_request?.body ?? "";
+
+            const teamRules = [
+              {
+                team: "Customer Experience",
+                topology: "stream-aligned",
+                patterns: [
+                  /^apps\/web\/src\/app\/(?!api\/auth\/|api\/merchant-.*\/|api\/orders\/|checkout\/|dashboard\/merchant-ops\/|buka-toko\/).+/,
+                  /^apps\/web\/src\/app\/buka-toko\//,
+                  /^apps\/web\/src\/features\/(storefront|home|catalog|cart|store-management)\//,
+                  /^apps\/web\/src\/config\//,
+                ],
+              },
+              {
+                team: "Identity & Access",
+                topology: "complicated-subsystem",
+                patterns: [
+                  /^apps\/web\/src\/app\/api\/auth\//,
+                  /^packages\/identity-auth\//,
+                  /^infra\/keycloak\//,
+                ],
+              },
+              {
+                team: "Merchant Operations",
+                topology: "stream-aligned",
+                patterns: [
+                  /^apps\/web\/src\/app\/api\/merchant-.*\//,
+                  /^apps\/web\/src\/app\/dashboard\/merchant-ops\//,
+                  /^apps\/web\/src\/features\/merchant-onboarding\//,
+                  /^apps\/web\/src\/features\/merchant-operations-console\//,
+                  /^packages\/merchant-ops\//,
+                  /^packages\/merchant-ops-contract\//,
+                  /^services\/merchant-ops-svc\//,
+                ],
+              },
+              {
+                team: "Checkout & Orders",
+                topology: "stream-aligned",
+                patterns: [
+                  /^apps\/web\/src\/app\/api\/orders\//,
+                  /^apps\/web\/src\/app\/checkout\//,
+                  /^apps\/web\/src\/features\/(checkout|orders)\//,
+                  /^packages\/checkout-orchestration\//,
+                  /^packages\/order-management\//,
+                ],
+              },
+              {
+                team: "Shared UI & Docs Shell",
+                topology: "enabling",
+                patterns: [
+                  /^packages\/ui\//,
+                  /^apps\/docs\//,
+                ],
+              },
+              {
+                team: "Platform Engineering",
+                topology: "platform",
+                patterns: [
+                  /^\.github\/workflows\//,
+                  /^\.github\/CODEOWNERS$/,
+                  /^Dockerfile$/,
+                  /^docker-compose(\..+)?\.yml$/,
+                  /^packages\/architecture\//,
+                  /^packages\/eslint-config\//,
+                  /^packages\/typescript-config\//,
+                  /^turbo\.json$/,
+                ],
+              },
+              {
+                team: "Trust & Compliance",
+                topology: "enabling",
+                patterns: [
+                  /^docs\/compliance\//,
+                  /^SECURITY\.md$/,
+                ],
+              },
+            ];
+
+            const touchedTeams = new Set();
+
+            for (const { filename } of files) {
+              for (const rule of teamRules) {
+                if (rule.patterns.some((pattern) => pattern.test(filename))) {
+                  touchedTeams.add(rule.team);
+                }
+              }
+            }
+
+            const matchField = (label) => {
+              const regex = new RegExp(`^${label}:\\s*(.+)$`, "im");
+              return body.match(regex)?.[1]?.trim() ?? "";
+            };
+
+            const primaryOwner = matchField("Primary owner");
+            const primaryTopology = matchField("Primary team topology");
+            const consultedTeams = matchField("Consulted teams");
+            const interactionMode = matchField("Interaction mode");
+            const cognitiveLoadImpact = matchField("Cognitive load impact");
+
+            const requiredFields = [
+              ["Primary owner", primaryOwner],
+              ["Primary team topology", primaryTopology],
+              ["Consulted teams", consultedTeams],
+              ["Interaction mode", interactionMode],
+              ["Cognitive load impact", cognitiveLoadImpact],
+            ];
+
+            const missing = requiredFields
+              .filter(([, value]) => !value)
+              .map(([label]) => label);
+
+            if (missing.length > 0) {
+              core.setFailed(
+                `PR template must include populated ownership fields: ${missing.join(", ")}`,
+              );
+              return;
+            }
+
+            const allowedOwners = new Map(
+              teamRules.map((rule) => [rule.team, rule.topology]),
+            );
+
+            if (!allowedOwners.has(primaryOwner)) {
+              core.setFailed(
+                `Primary owner must be one of: ${Array.from(allowedOwners.keys()).join(", ")}`,
+              );
+              return;
+            }
+
+            const expectedTopology = allowedOwners.get(primaryOwner);
+            if (primaryTopology !== expectedTopology) {
+              core.setFailed(
+                `Primary team topology must be '${expectedTopology}' for owner '${primaryOwner}', got '${primaryTopology}'.`,
+              );
+              return;
+            }
+
+            if (touchedTeams.size > 0 && !touchedTeams.has(primaryOwner)) {
+              core.setFailed(
+                `Primary owner '${primaryOwner}' does not match touched boundaries: ${Array.from(touchedTeams).join(", ")}`,
+              );
+              return;
+            }
+
+            if (touchedTeams.size > 1) {
+              if (/^n\/a$/i.test(consultedTeams) || /^none$/i.test(consultedTeams)) {
+                core.setFailed(
+                  `This PR touches multiple owned boundaries (${Array.from(touchedTeams).join(", ")}); consulted teams must not be N/A.`,
+                );
+                return;
+              }
+
+              const allowedInteractionModes = [
+                "Collaboration",
+                "X-as-a-Service",
+                "Facilitating",
+              ];
+
+              if (!allowedInteractionModes.includes(interactionMode)) {
+                core.setFailed(
+                  `Interaction mode must be one of ${allowedInteractionModes.join(", ")} when multiple boundaries are touched.`,
+                );
+                return;
+              }
+            }
+
+            core.info(
+              touchedTeams.size > 0
+                ? `Touched boundaries: ${Array.from(touchedTeams).join(", ")}`
+                : "No mapped boundary files changed; ownership metadata still present.",
+            );
+
+  approval-trail:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              pull_number: context.issue.number,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+
+            const requiresTrail = files.some(({ filename }) =>
+              filename === "Dockerfile" ||
+              /^docker-compose(\..+)?\.yml$/.test(filename) ||
+              /^infra\//.test(filename) ||
+              /^\.github\/workflows\//.test(filename) ||
+              /^apps\/web\/src\/app\/api\/auth\//.test(filename) ||
+              /^packages\/identity-auth\/src\/server\//.test(filename) ||
+              /^docs\/compliance\/privacy\//.test(filename),
+            );
+
+            if (!requiresTrail) {
+              core.info("No governed auth/infra/privacy files changed.");
+              return;
+            }
+
+            const body = context.payload.pull_request?.body ?? "";
+            const requiredFields = [
+              {
+                label: "Security/privacy impact",
+                regex: /^Security\/privacy impact:\s*(?!$).+/im,
+              },
+              {
+                label: "Change request",
+                regex: /^Change request:\s*(?!N\/A\b).+/im,
+              },
+              {
+                label: "Approval record",
+                regex: /^Approval record:\s*(?!N\/A\b).+/im,
+              },
+              {
+                label: "Rollback plan",
+                regex: /^Rollback plan:\s*(?!N\/A\b).+/im,
+              },
+              {
+                label: "Evidence",
+                regex: /^Evidence:\s*(?!N\/A\b).+/im,
+              },
+            ];
+
+            const missing = requiredFields
+              .filter(({ regex }) => !regex.test(body))
+              .map(({ label }) => label);
+
+            if (missing.length > 0) {
+              core.setFailed(
+                `Infra changes require populated PR fields: ${missing.join(", ")}`,
+              );
+            }
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check types
+        run: pnpm check-types
+
+      - name: Build
+        run: pnpm build
+
+  merchant-ops-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint merchant ops service
+        run: pnpm --filter merchant-ops-svc lint
+
+      - name: Check merchant ops service types
+        run: pnpm --filter merchant-ops-svc check-types
+
+      - name: Smoke-build merchant ops service module graph
+        run: pnpm --filter merchant-ops-svc build
+
+      - name: Build merchant ops service image
+        run: docker build --target merchant-ops-svc-runner -t mono-merchant-ops-svc-ci .
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Start merchant ops stack
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build merchant-ops-svc postgres
+
+      - name: Run merchant ops service smoke test
+        run: bash scripts/with-local-production-env.sh node scripts/e2e-merchant-ops-service.mjs
+
+      - name: Show merchant ops logs on failure
+        if: failure()
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=200 merchant-ops-svc postgres rabbitmq
+
+      - name: Stop merchant ops stack
+        if: always()
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v
+
+  checkout-worker-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Start checkout worker stack
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build temporal checkout-worker
+
+      - name: Verify checkout worker runtime
+        run: bash scripts/with-local-production-env.sh pnpm e2e:checkout-worker-runtime
+
+      - name: Show checkout worker logs on failure
+        if: failure()
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=200 checkout-worker temporal
+
+      - name: Stop checkout worker stack
+        if: always()
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v
+
+  e2e-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Start auth stack
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build web keycloak postgres minio
+
+      - name: Run auth e2e
+        run: bash scripts/with-local-production-env.sh node scripts/e2e-auth-login.mjs
+
+      - name: Run storefront asset e2e
+        run: bash scripts/with-local-production-env.sh node scripts/e2e-storefront-assets.mjs
+
+      - name: Run merchant ops web authz e2e
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T web pnpm e2e:merchant-ops-web-authz
+
+      - name: Show auth stack logs on failure
+        if: failure()
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=200 web keycloak minio merchant-ops-svc checkout-worker postgres rabbitmq temporal
+
+      - name: Stop auth stack
+        if: always()
+        run: bash scripts/with-local-production-env.sh docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit dependencies
+        run: pnpm audit:dependencies
+
+  image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build runtime image
+        run: docker build --target web-runner -t mono-web-ci .
+
+      - name: Build merchant ops service image
+        run: docker build --target merchant-ops-svc-runner -t mono-merchant-ops-svc-ci .
+
+      - name: Scan runtime image
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 1 --severity HIGH,CRITICAL mono-web-ci
+
+      - name: Scan merchant ops service image
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 1 --severity HIGH,CRITICAL mono-merchant-ops-svc-ci
+
+      - name: Scan container configuration
+        run: docker run --rm -v "${PWD}:/work" -w /work aquasec/trivy:latest config --exit-code 1 --severity HIGH,CRITICAL Dockerfile docker-compose.yml docker-compose.dev.yml docker-compose.prod.yml

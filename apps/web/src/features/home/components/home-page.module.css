@@ -1,0 +1,270 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Flash Sale Banner - Bright & Attention Grabbing */
+.flashSaleBanner {
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.flashSaleContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flashSaleLogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+/* Hero Section - Functional Grid */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+}
+
+.heroMain {
+  border-radius: 12px;
+  overflow: hidden;
+  height: 350px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.heroCarousel {
+  height: 100%;
+  position: relative;
+}
+
+.heroSlide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.heroSlide.active {
+  opacity: 1;
+}
+
+.heroSlide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroPromo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.promoCard {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.promoIcon {
+  font-size: 24px;
+}
+
+.promoInfo h4 {
+  font-size: 14px;
+  color: var(--foreground);
+}
+
+.promoInfo p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-top: 2px;
+}
+
+/* Standard Marketplace Section */
+.section {
+  background: var(--surface-1);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.sectionTitle h2 {
+  font-size: 20px;
+  color: var(--foreground);
+}
+
+.sectionLink {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+}
+
+.categoryCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.categoryCard:hover {
+  background: var(--secondary);
+}
+
+.categoryIcon {
+  font-size: 32px;
+}
+
+.categoryCard span:last-child {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Horizontal Scroll for products */
+.carouselTrack {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.carouselTrack::-webkit-scrollbar {
+  height: 4px;
+}
+
+.carouselTrack::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 10px;
+}
+
+.productCardWrapper {
+  flex: 0 0 200px;
+}
+
+.merchantGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.merchantCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.merchantLogo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.merchantInfo h3 {
+  font-size: 14px;
+}
+
+/* Footer - Simple & Clean */
+.footer {
+  background: var(--surface-1);
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+  padding: 40px 0;
+}
+
+.footerMain {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.footerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+}
+
+.footerCol h4 {
+  font-size: 16px;
+  margin-bottom: 20px;
+  color: var(--foreground);
+}
+
+.footerCol ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footerCol a {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.footerBottom {
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .categoryGrid { grid-template-columns: repeat(4, 1fr); }
+  .merchantGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .footerGrid { grid-template-columns: 1fr 1fr; }
+}

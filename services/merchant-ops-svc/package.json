@@ -1,0 +1,30 @@
+{
+  "name": "merchant-ops-svc",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --experimental-strip-types --watch src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "build": "node --experimental-strip-types src/build.ts",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "migrate": "node --experimental-strip-types src/migrate.ts"
+  },
+  "dependencies": {
+    "@repo/merchant-ops": "workspace:*",
+    "@repo/merchant-ops-contract": "workspace:*",
+    "amqplib": "^1.0.3",
+    "pg": "^8.16.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/amqplib": "^0.10.8",
+    "@types/node": "^22.15.3",
+    "@types/pg": "^8.15.5",
+    "eslint": "^9.39.1",
+    "typescript": "5.9.2"
+  }
+}

@@ -1,0 +1,25 @@
+storage: /verdaccio/storage
+plugins: /verdaccio/plugins
+web:
+  title: Mono Offline Mirror
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+
+packages:
+  "@*/*":
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+  "**":
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+
+log:
+  - { type: stdout, format: pretty, level: http }

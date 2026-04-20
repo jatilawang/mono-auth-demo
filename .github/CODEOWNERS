@@ -1,0 +1,38 @@
+# GitHub ownership for org jatilawang.
+# Grouped by Team Topologies role: platform, stream-aligned, complicated-subsystem, enabling.
+
+* @jatilawang/platform-engineering
+
+# Stream-aligned teams
+/apps/web/src/app/ @jatilawang/customer-experience
+/apps/web/src/features/ @jatilawang/customer-experience
+/apps/web/src/app/api/merchant-*/ @jatilawang/merchant-operations
+/apps/web/src/app/api/orders/ @jatilawang/checkout-orders
+/apps/web/src/app/checkout/ @jatilawang/checkout-orders
+/apps/web/src/app/dashboard/merchant-ops/ @jatilawang/merchant-operations
+/apps/web/src/app/buka-toko/ @jatilawang/customer-experience
+/apps/web/src/config/ @jatilawang/customer-experience
+/packages/merchant-ops/ @jatilawang/merchant-operations
+/packages/merchant-ops-contract/ @jatilawang/merchant-operations
+/packages/checkout-orchestration/ @jatilawang/checkout-orders
+/packages/order-management/ @jatilawang/checkout-orders
+/services/merchant-ops-svc/ @jatilawang/merchant-operations
+
+# Complicated-subsystem team
+/apps/web/src/app/api/auth/ @jatilawang/identity-platform
+/packages/identity-auth/ @jatilawang/identity-platform
+/infra/keycloak/ @jatilawang/identity-platform
+
+# Enabling teams
+/apps/docs/ @jatilawang/shared-ui
+/packages/ui/ @jatilawang/shared-ui
+/docs/compliance/ @jatilawang/trust-compliance
+
+# Platform team
+/packages/architecture/ @jatilawang/platform-engineering
+/Dockerfile @jatilawang/platform-engineering
+/docker-compose.yml @jatilawang/platform-engineering
+/docker-compose.dev.yml @jatilawang/platform-engineering
+/docker-compose.prod.yml @jatilawang/platform-engineering
+/.github/CODEOWNERS @jatilawang/platform-engineering
+/.github/workflows/ @jatilawang/platform-engineering

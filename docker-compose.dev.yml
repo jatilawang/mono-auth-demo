@@ -1,0 +1,135 @@
+services:
+  web:
+    build:
+      target: base
+    command: >
+      sh -c "pnpm install --frozen-lockfile &&
+      pnpm --filter @repo/order-management migrate &&
+      pnpm --filter web migrate &&
+      pnpm --filter web dev"
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - web-pnpm-store:/pnpm/store
+      - web-root-node_modules:/app/node_modules
+      - web-app-node_modules:/app/apps/web/node_modules
+      - web-docs-node_modules:/app/apps/docs/node_modules
+      - web-ui-node_modules:/app/packages/ui/node_modules
+      - web-eslint-config-node_modules:/app/packages/eslint-config/node_modules
+      - web-typescript-config-node_modules:/app/packages/typescript-config/node_modules
+      - web-merchant-ops-contract-node_modules:/app/packages/merchant-ops-contract/node_modules
+
+  merchant-ops-svc:
+    build:
+      target: deps
+    command: >
+      sh -c "pnpm --filter merchant-ops-svc migrate &&
+      node --experimental-strip-types services/merchant-ops-svc/src/index.ts"
+    ports:
+      - "${MERCHANT_OPS_SERVICE_PORT:-4001}:${MERCHANT_OPS_SERVICE_PORT:-4001}"
+    environment:
+      NODE_ENV: development
+    volumes:
+      - .:/app
+      - merchant-ops-pnpm-store:/pnpm/store
+      - merchant-ops-root-node_modules:/app/node_modules
+      - merchant-ops-service-node_modules:/app/services/merchant-ops-svc/node_modules
+      - merchant-ops-package-node_modules:/app/packages/merchant-ops/node_modules
+      - merchant-ops-contract-node_modules:/app/packages/merchant-ops-contract/node_modules
+
+  docs:
+    build:
+      target: base
+    command: >
+      sh -c "pnpm install --frozen-lockfile &&
+      pnpm --filter docs dev -- --hostname 0.0.0.0"
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - docs-pnpm-store:/pnpm/store
+      - docs-root-node_modules:/app/node_modules
+      - docs-web-node_modules:/app/apps/web/node_modules
+      - docs-app-node_modules:/app/apps/docs/node_modules
+      - docs-ui-node_modules:/app/packages/ui/node_modules
+      - docs-eslint-config-node_modules:/app/packages/eslint-config/node_modules
+      - docs-typescript-config-node_modules:/app/packages/typescript-config/node_modules
+
+  checkout-worker:
+    build:
+      target: worker-deps
+    command: >
+      sh -c "pnpm --filter @repo/order-management migrate &&
+      pnpm --filter @repo/checkout-orchestration worker"
+    environment:
+      NODE_ENV: development
+    volumes:
+      - .:/app
+      - checkout-worker-pnpm-store:/pnpm/store
+      - checkout-worker-root-node_modules:/app/node_modules
+      - checkout-worker-checkout-orchestration-node_modules:/app/packages/checkout-orchestration/node_modules
+      - checkout-worker-order-management-node_modules:/app/packages/order-management/node_modules
+      - checkout-worker-eslint-config-node_modules:/app/packages/eslint-config/node_modules
+      - checkout-worker-typescript-config-node_modules:/app/packages/typescript-config/node_modules
+
+  temporal:
+    ports:
+      - "${TEMPORAL_GRPC_PORT:-7233}:7233"
+      - "${TEMPORAL_UI_PORT:-8233}:8233"
+
+  rabbitmq:
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+
+  postgres:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  keycloak:
+    command: start-dev --import-realm --http-port=8080
+    environment:
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "${KEYCLOAK_PORT:-8080}:8080"
+
+  minio:
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+
+volumes:
+  web-pnpm-store:
+  web-root-node_modules:
+  web-app-node_modules:
+  web-docs-node_modules:
+  web-ui-node_modules:
+  web-eslint-config-node_modules:
+  web-typescript-config-node_modules:
+  web-merchant-ops-contract-node_modules:
+  merchant-ops-pnpm-store:
+  merchant-ops-root-node_modules:
+  merchant-ops-service-node_modules:
+  merchant-ops-package-node_modules:
+  merchant-ops-contract-node_modules:
+  docs-pnpm-store:
+  docs-root-node_modules:
+  docs-web-node_modules:
+  docs-app-node_modules:
+  docs-ui-node_modules:
+  docs-eslint-config-node_modules:
+  docs-typescript-config-node_modules:
+  checkout-worker-pnpm-store:
+  checkout-worker-root-node_modules:
+  checkout-worker-checkout-orchestration-node_modules:
+  checkout-worker-order-management-node_modules:
+  checkout-worker-eslint-config-node_modules:
+  checkout-worker-typescript-config-node_modules:

@@ -1,0 +1,253 @@
+.page {
+  min-height: 100vh;
+  padding: 32px;
+  display: grid;
+  gap: 24px;
+}
+
+.hero,
+.section,
+.metricCard,
+.infoCard,
+.actionPanel {
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero,
+.section {
+  border-radius: 28px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 252, 247, 0.88),
+      rgba(255, 249, 240, 0.96)
+    ),
+    var(--surface-1);
+}
+
+.hero {
+  padding: 28px;
+}
+
+.eyebrow,
+.sectionEyebrow,
+.metricLabel,
+.actionHint {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.74rem;
+}
+
+.heroBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.heroCopy {
+  display: grid;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  line-height: 0.97;
+  letter-spacing: -0.05em;
+}
+
+.description {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.actionPanel {
+  padding: 20px;
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(163, 91, 24, 0.1), rgba(163, 91, 24, 0.02)),
+    rgba(255, 255, 255, 0.68);
+  display: grid;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primaryAction,
+.secondaryAction,
+.ghostAction {
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.primaryAction:hover,
+.secondaryAction:hover,
+.ghostAction:hover {
+  transform: translateY(-1px);
+}
+
+.primaryAction {
+  color: #fffdf8;
+  background: var(--accent-strong);
+  box-shadow: 0 16px 36px rgba(145, 78, 20, 0.18);
+}
+
+.secondaryAction,
+.ghostAction {
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-primary);
+}
+
+.ghostAction {
+  cursor: pointer;
+  font: inherit;
+}
+
+.actionHint {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metricCard {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.metricValue {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.metricLabel {
+  color: var(--text-muted);
+}
+
+.section {
+  padding: 28px;
+  display: grid;
+  gap: 20px;
+}
+
+.sectionHeader {
+  display: grid;
+  gap: 10px;
+}
+
+.sectionDescription {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.infoCard {
+  border-radius: 22px;
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  display: grid;
+  gap: 12px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.cardMeta {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.cardDescription {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.cardCode {
+  width: fit-content;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(145, 78, 20, 0.08);
+  color: var(--accent-strong);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 960px) {
+  .heroBody,
+  .metrics,
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 16px;
+  }
+
+  .hero,
+  .section,
+  .metricCard,
+  .infoCard,
+  .actionPanel {
+    border-radius: 20px;
+  }
+
+  .hero,
+  .section {
+    padding: 20px;
+  }
+
+  .primaryAction,
+  .secondaryAction,
+  .ghostAction {
+    width: 100%;
+  }
+}

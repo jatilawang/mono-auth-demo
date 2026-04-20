@@ -1,0 +1,66 @@
+{
+  "realm": "mono",
+  "enabled": true,
+  "displayName": "Mono Demo Realm",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "rememberMe": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "verifyEmail": false,
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 14400,
+  "ssoSessionMaxLifespan": 28800,
+  "roles": {
+    "realm": [
+      {
+        "name": "merchant-ops-reviewer",
+        "description": "Boleh mengakses workspace review Merchant Operations."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "mono-web",
+      "name": "Mono Web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KEYCLOAK_CLIENT_SECRET}",
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "rootUrl": "${APP_URL}",
+      "baseUrl": "${APP_URL}",
+      "redirectUris": ["${APP_URL}/*"],
+      "webOrigins": ["${APP_URL}"],
+      "attributes": {
+        "post.logout.redirect.uris": "${APP_URL}/*",
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": ["profile", "email", "roles", "web-origins"]
+    }
+  ],
+  "users": [
+    {
+      "username": "merchant.ops@example.com",
+      "email": "merchant.ops@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Merchant",
+      "lastName": "Ops",
+      "realmRoles": ["merchant-ops-reviewer"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "merchant-ops-reviewer",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
