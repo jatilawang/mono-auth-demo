@@ -19,6 +19,10 @@ detect_support() {
     return 0
   fi
 
+  if grep -q "Branch not protected" <<<"$output"; then
+    return 0
+  fi
+
   if grep -q "Upgrade to GitHub Pro or make this repository public" <<<"$output"; then
     cat >&2 <<EOF
 Branch protection is not available for $ORG/$REPO in its current state.
