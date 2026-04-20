@@ -52,5 +52,18 @@ Script idempotent untuk bootstrap ini ada di `scripts/bootstrap-github-repo.sh`.
 
 ## Notes
 
-- Jika org `jatilawang` tetap memakai plan Free, pastikan kebutuhan ruleset, branch protection, dan code review gate yang diinginkan memang tersedia untuk visibility repo yang dipilih.
+- Pada kondisi saat ini, org `jatilawang` memakai plan Free dan repository `mono-auth-demo` dibuat `private`. GitHub menolak endpoint branch protection dan repository rulesets untuk kombinasi ini dengan `HTTP 403` dan pesan `Upgrade to GitHub Pro or make this repository public to enable this feature.`
+- Artinya `CODEOWNERS` dan team topology sudah aktif untuk ownership dan auto-request review, tetapi approval gate formal dan required status checks belum bisa dipaksa di level branch selama repo tetap private di plan sekarang.
+- Opsi untuk mengaktifkan enforcement:
+  - upgrade org ke plan yang mendukung branch protection/rulesets untuk private repo
+  - ubah visibility repo menjadi `public`, lalu apply protection/ruleset
+- Status checks yang disiapkan untuk future enforcement:
+  - `boundary-trail`
+  - `approval-trail`
+  - `quality`
+  - `merchant-ops-service`
+  - `checkout-worker-runtime`
+  - `e2e-auth`
+  - `dependency-scan`
+  - `image-scan`
 - `platform-engineering` menjadi owner repo settings agar golden path delivery tidak tersebar ke banyak tim.
